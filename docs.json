@@ -1,0 +1,10 @@
+{
+  "name": "lemlist-smartlead-plan-fit",
+  "description": "Ruby CLI: cheapest lemlist plan beside Smartlead for your sends, contacts, API, LinkedIn and client workspaces, from the published rules on the OneGTMLab comparison page.",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}
