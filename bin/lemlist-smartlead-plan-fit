@@ -1,0 +1,32 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "optparse"
+require "json"
+require_relative "../lib/lemlist_smartlead_plan_fit"
+
+o = { contacts: 0, api: false, webhooks: false, linkedin: false, users: 1, clients: 0, prospect_emails: 0, billing: :annual, months: 1, import: 0 }
+OptionParser.new do |op|
+  op.banner = "usage: lemlist-smartlead-plan-fit --sends N [--contacts N] [--api] [--webhooks] [--linkedin --users N] [--clients N] [--prospect-emails N] [--import N] [--billing annual|monthly] [--months N] [--json]"
+  op.on("--sends N", Integer, "emails you send a month") { |v| o[:sends] = v }
+  op.on("--contacts N", Integer, "contacts you keep stored (Smartlead plans cap these)") { |v| o[:contacts] = v }
+  op.on("--api", "you need the API") { o[:api] = true }
+  op.on("--webhooks", "you need webhooks") { o[:webhooks] = true }
+  op.on("--linkedin", "you need LinkedIn, SMS or calls in the sequence (lemlist Multichannel)") { o[:linkedin] = true }
+  op.on("--users N", Integer, "paid users on lemlist Multichannel, default 1") { |v| o[:users] = v }
+  op.on("--clients N", Integer, "agency clients (Smartlead client workspaces)") { |v| o[:clients] = v }
+  op.on("--prospect-emails N", Integer, "verified emails a month from the vendor's own lead database") { |v| o[:prospect_emails] = v }
+  op.on("--import N", Integer, "leads you will load by API") { |v| o[:import] = v }
+  op.on("--billing B", %w[annual monthly]) { |v| o[:billing] = v.to_sym }
+  op.on("--months N", Integer, "months to total on monthly billing, default 1") { |v| o[:months] = v }
+  op.on("--json") { o[:json] = true }
+end.parse!
+
+abort "need --sends N" unless o[:sends]
+begin
+  need = LemlistSmartleadPlanFit::Need.new(**o.slice(:sends, :contacts, :api, :webhooks, :linkedin, :users, :clients, :prospect_emails, :billing, :months, :import))
+  q = LemlistSmartleadPlanFit.quote(need)
+rescue ArgumentError => e
+  abort "error: #{e.message}"
+end
+puts o[:json] ? JSON.pretty_generate(q) : LemlistSmartleadPlanFit.render(q)
